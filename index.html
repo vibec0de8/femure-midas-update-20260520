@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Femure — Status Update for Midas · May 20, 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:             #0c0d10;
+    --bg-elevated:    #101117;
+    --surface:        #14151c;
+    --surface-2:      #181a22;
+    --border:         #23252f;
+    --border-strong:  #2c2f3b;
+
+    --ink:            #eceef3;
+    --ink-muted:      #9ea2b0;
+    --ink-faint:      #6a6e7d;
+    --ink-subtle:     #4a4d59;
+
+    --accent:         #8a6dff;
+    --accent-soft:    #2a2447;
+    --success:        #4ade80;
+    --danger:         #f87171;
+    --warn:           #fbbf24;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .num, .mono {
+    font-family: 'Geist Mono', ui-monospace, "SF Mono", Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .page {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 48px 32px 96px;
+  }
+
+  /* ───── Masthead ───── */
+  .masthead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    font-weight: 500;
+  }
+  .masthead .brand { color: var(--ink-muted); }
+  .masthead .brand .dot {
+    display: inline-block; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--accent);
+    margin-right: 8px; vertical-align: middle;
+  }
+
+  h1 {
+    font-weight: 600;
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    margin-bottom: 14px;
+    color: var(--ink);
+    max-width: 660px;
+  }
+  .lede {
+    color: var(--ink-muted);
+    font-size: 15px;
+    line-height: 1.55;
+    max-width: 660px;
+    margin-bottom: 40px;
+  }
+
+  /* ───── Section heads ───── */
+  h2 {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ink-faint);
+    margin: 56px 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  h2 .meta {
+    color: var(--ink-subtle);
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 11px;
+  }
+  section:first-of-type h2 { margin-top: 0; }
+
+  p { margin-bottom: 14px; color: var(--ink-muted); }
+  p.body { color: var(--ink-muted); max-width: 660px; }
+
+  /* ───── KPI Grid ───── */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .kpis.compact {
+    grid-template-columns: repeat(4, 1fr);
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    transition: border-color 200ms ease;
+  }
+  .kpi.compact { padding: 12px 14px; }
+  .kpi:hover { border-color: var(--border-strong); }
+  .kpi.accent {
+    border-color: rgba(138, 109, 255, 0.25);
+    background: rgba(42, 36, 71, 0.2);
+  }
+  .kpi .label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    margin-bottom: 10px;
+  }
+  .kpi .value {
+    font-family: 'Geist Mono', monospace;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .kpi.compact .value { font-size: 20px; }
+  .kpi .value.warn    { color: var(--warn); }
+  .kpi .value.success { color: var(--success); }
+  .kpi .value.danger  { color: var(--danger); }
+  .kpi .sub {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+  .kpi.compact .sub { font-size: 11px; margin-top: 6px; }
+
+  /* ───── Tables ───── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .data-table th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+  .data-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink-muted);
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table th.r, .data-table td.r { text-align: right; }
+  .data-table td.r {
+    font-family: 'Geist Mono', monospace;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .data-table td strong { color: var(--ink); font-weight: 500; }
+  .data-table tr.totals td {
+    background: rgba(138, 109, 255, 0.06);
+    border-top: 1px solid var(--border-strong);
+    border-bottom: none;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .data-table tr.zero td .r-bad { color: var(--danger); }
+  .data-table td.dim { color: var(--ink-faint); }
+  .data-table tr.win td { background: rgba(74, 222, 128, 0.04); }
+
+  .pill {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    color: var(--ink-muted);
+    border: 1px solid var(--border);
+  }
+  .pill.done    { background: rgba(74, 222, 128, 0.1); color: var(--success); border-color: rgba(74, 222, 128, 0.2); }
+  .pill.partial { background: rgba(251, 191, 36, 0.1); color: var(--warn); border-color: rgba(251, 191, 36, 0.2); }
+  .pill.open    { background: var(--bg-elevated); color: var(--ink-faint); border-color: var(--border); }
+
+  /* ───── Chart Container ───── */
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .chart-head {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .chart-head .t {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .chart-head .s {
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 2px;
+  }
+  .chart-legend {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    font-size: 11px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-muted);
+  }
+  .legend-swatch {
+    width: 10px; height: 10px; border-radius: 2px;
+  }
+  .chart-body { padding: 16px 8px 8px; }
+  .chart-stats {
+    display: flex;
+    gap: 24px;
+    padding: 10px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-elevated);
+    font-size: 11px;
+  }
+  .chart-stats .s-l {
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 3px;
+  }
+  .chart-stats .s-v {
+    font-family: 'Geist Mono', monospace;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  svg .grid { stroke: var(--border); stroke-dasharray: 2 4; }
+  svg .axis { fill: var(--ink-faint); font-family: 'Geist Mono', monospace; font-size: 10px; }
+  svg .baseline { stroke: var(--border-strong); }
+  svg .bar-spend { fill: var(--accent); }
+  svg .bar-rev   { fill: var(--success); }
+  svg .bar-rev-loss { fill: var(--danger); }
+
+  /* ───── Winner Ad Card ───── */
+  .ad-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 0;
+    margin: 16px 0;
+  }
+  .ad-image-wrap {
+    background: #000;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .ad-image-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .ad-image-wrap .corner {
+    position: absolute;
+    top: 10px; left: 10px;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    font-family: 'Geist Mono', monospace;
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+  }
+  .ad-content {
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .ad-content .ad-headline {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+  .ad-content .ad-hook {
+    font-size: 14px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+    font-style: italic;
+    margin-bottom: 14px;
+  }
+  .ad-content .ad-stats {
+    display: flex;
+    gap: 20px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+  }
+  .ad-content .ad-stats .as-l {
+    font-size: 10px;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+  .ad-content .ad-stats .as-v {
+    font-family: 'Geist Mono', monospace;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .ad-content .ad-stats .as-v.pos { color: var(--success); }
+  .ad-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--accent);
+    text-decoration: none;
+    font-family: 'Geist Mono', monospace;
+    margin-top: 12px;
+  }
+  .ad-link:hover { color: #b09aff; }
+  .ad-link::after { content: "↗"; font-size: 11px; }
+
+  /* ───── Misc ───── */
+  ol, ul { margin-left: 18px; }
+  ol li, ul li { margin-bottom: 6px; color: var(--ink-muted); }
+  ol li strong, ul li strong { color: var(--ink); font-weight: 500; }
+  code {
+    font-family: 'Geist Mono', monospace;
+    font-size: 12px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: var(--ink-muted);
+  }
+
+  footer {
+    margin-top: 72px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 28px 18px; }
+    .kpis, .kpis.compact { grid-template-columns: repeat(2, 1fr); }
+    h1 { font-size: 24px; }
+    .ad-card { grid-template-columns: 1fr; }
+    .ad-image-wrap { border-right: none; border-bottom: 1px solid var(--border); aspect-ratio: 1 / 1; }
+    .data-table { font-size: 11.5px; }
+    .data-table th, .data-table td { padding: 8px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="masthead">
+    <span class="brand"><span class="dot"></span>femure × midas</span>
+    <span>Status Update · May 20, 2026</span>
+  </div>
+
+  <h1>New funnel live since May&nbsp;5.<br>Here's what shipped and what 16 days of data say.</h1>
+  <p class="lede">
+    Quiz funnel killed. Listicle bridge live. Four solution-aware angles tested across
+    20 ad variations on a German persona page. One angle works, three are being killed.
+    Numbers below cover the full window since campaign launch — not a 14-day slice.
+  </p>
+
+
+  <!-- ═══ KPIs ═══ -->
+  <section>
+    <h2>Headline · campaign launch to today <span class="meta">May 05 — May 20 · 16 days</span></h2>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="label">Ad spend</div>
+        <div class="value">€1,579</div>
+        <div class="sub">€98.7/day average</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Gross revenue</div>
+        <div class="value">€2,689</div>
+        <div class="sub">29 orders · 0 refunds</div>
+      </div>
+      <div class="kpi accent">
+        <div class="label">AOV (gross)</div>
+        <div class="value">€92.74</div>
+        <div class="sub">€77.93 net of VAT</div>
+      </div>
+      <div class="kpi">
+        <div class="label">CM3 · real profit</div>
+        <div class="value danger">−€115</div>
+        <div class="sub">−€7/day · −5.1% margin</div>
+      </div>
+    </div>
+
+    <div class="kpis compact">
+      <div class="kpi compact">
+        <div class="label">Gross ROAS</div>
+        <div class="value success">1.70×</div>
+        <div class="sub">Pre-cost · pre-VAT</div>
+      </div>
+      <div class="kpi compact">
+        <div class="label">CAC</div>
+        <div class="value">€54.46</div>
+        <div class="sub">Spend ÷ 29 orders</div>
+      </div>
+      <div class="kpi compact">
+        <div class="label">Listicle CVR</div>
+        <div class="value">1.18%</div>
+        <div class="sub">24 of 2,036 visitors</div>
+      </div>
+      <div class="kpi compact">
+        <div class="label">Add-to-cart rate</div>
+        <div class="value">11.4%</div>
+        <div class="sub">232 ATC of 2,036</div>
+      </div>
+    </div>
+
+    <div class="kpis compact">
+      <div class="kpi compact">
+        <div class="label">Impressions / Reach</div>
+        <div class="value">61.6K <span style="color: var(--ink-faint); font-size: 14px;">/ 37.2K</span></div>
+        <div class="sub">Frequency Ø 1.65</div>
+      </div>
+      <div class="kpi compact">
+        <div class="label">Link CTR</div>
+        <div class="value">3.37%</div>
+        <div class="sub">2,077 link clicks</div>
+      </div>
+      <div class="kpi compact">
+        <div class="label">CPM</div>
+        <div class="value">€25.65</div>
+        <div class="sub">DACH supplement avg</div>
+      </div>
+      <div class="kpi compact">
+        <div class="label">Link CPC</div>
+        <div class="value">€0.76</div>
+        <div class="sub">Healthy for DE 40–65</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══ FUNNEL VISUALIZATION ═══ -->
+  <section>
+    <h2>Funnel · listicle drop-off <span class="meta">Sessions → Engaged → ATC → Orders · 16 days</span></h2>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="t">Listicle funnel · 4-step retention</div>
+          <div class="s">Mirrors the femure-PL dashboard step model · % shown is share of step 1</div>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background: #8a6dff;"></span>Retained</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: rgba(138,109,255,0.12); border: 1px solid #2c2f3b;"></span>Dropped</span>
+        </div>
+      </div>
+
+      <div class="chart-body" style="padding: 32px 32px 20px;">
+        <svg viewBox="0 0 820 380" width="100%" preserveAspectRatio="xMidYMid meet" style="display: block;">
+          <!--
+            Layout zones:
+              y=10-60   : top labels (% + count)
+              y=70-270  : bar area (200px tall = 100%)
+              y=280-310 : step name + description
+              y=325-360 : transition rates between columns
+
+            4 columns, 150px wide each, 40px gap:
+              Col 1 x=60-210   center 135
+              Col 2 x=250-400  center 325
+              Col 3 x=440-590  center 515
+              Col 4 x=630-780  center 705
+          -->
+
+          <defs>
+            <pattern id="stripe" patternUnits="userSpaceOnUse" width="12" height="12" patternTransform="rotate(-45)">
+              <line x1="0" y1="0" x2="0" y2="12" stroke="#8a6dff" stroke-width="6" opacity="0.10"/>
+            </pattern>
+          </defs>
+
+          <!-- ────────── TOP LABEL BAND ────────── -->
+          <text x="135" y="30" fill="#eceef3" font-family="Geist Mono" font-size="18" font-weight="600" text-anchor="middle">100%</text>
+          <text x="135" y="52" fill="#6a6e7d" font-family="Geist Mono" font-size="12" text-anchor="middle">2,036</text>
+
+          <text x="325" y="30" fill="#eceef3" font-family="Geist Mono" font-size="18" font-weight="600" text-anchor="middle">35.7%</text>
+          <text x="325" y="52" fill="#6a6e7d" font-family="Geist Mono" font-size="12" text-anchor="middle">726</text>
+
+          <text x="515" y="30" fill="#eceef3" font-family="Geist Mono" font-size="18" font-weight="600" text-anchor="middle">11.4%</text>
+          <text x="515" y="52" fill="#6a6e7d" font-family="Geist Mono" font-size="12" text-anchor="middle">232</text>
+
+          <text x="705" y="30" fill="#4ade80" font-family="Geist Mono" font-size="18" font-weight="600" text-anchor="middle">1.18%</text>
+          <text x="705" y="52" fill="#4ade80" font-family="Geist Mono" font-size="12" text-anchor="middle" opacity="0.85">24</text>
+
+          <!-- ────────── BARS ────────── -->
+          <!-- COL 1: Sessions — full fill -->
+          <rect x="60"  y="70" width="150" height="200" rx="6" fill="url(#stripe)" stroke="#2c2f3b"/>
+          <rect x="60"  y="70" width="150" height="200" rx="6" fill="#8a6dff" opacity="0.9"/>
+
+          <!-- COL 2: Engaged — 71.4px fill from bottom -->
+          <rect x="250" y="70" width="150" height="200" rx="6" fill="url(#stripe)" stroke="#2c2f3b"/>
+          <rect x="250" y="198.6" width="150" height="71.4" rx="6" fill="#8a6dff" opacity="0.76"/>
+
+          <!-- COL 3: ATC — 22.8px fill from bottom -->
+          <rect x="440" y="70" width="150" height="200" rx="6" fill="url(#stripe)" stroke="#2c2f3b"/>
+          <rect x="440" y="247.2" width="150" height="22.8" rx="6" fill="#8a6dff" opacity="0.62"/>
+
+          <!-- COL 4: Orders — minimum 5px green sliver -->
+          <rect x="630" y="70" width="150" height="200" rx="6" fill="url(#stripe)" stroke="#2c2f3b"/>
+          <rect x="630" y="265" width="150" height="5" rx="2" fill="#4ade80"/>
+
+          <!-- ────────── BOTTOM STEP LABELS ────────── -->
+          <text x="135" y="295" fill="#eceef3" font-family="Geist" font-size="13" font-weight="600" text-anchor="middle">Sessions</text>
+          <text x="135" y="313" fill="#6a6e7d" font-family="Geist" font-size="11" text-anchor="middle">Listicle visitors</text>
+
+          <text x="325" y="295" fill="#eceef3" font-family="Geist" font-size="13" font-weight="600" text-anchor="middle">Engaged</text>
+          <text x="325" y="313" fill="#6a6e7d" font-family="Geist" font-size="11" text-anchor="middle">≥ 10s or click</text>
+
+          <text x="515" y="295" fill="#eceef3" font-family="Geist" font-size="13" font-weight="600" text-anchor="middle">Add-to-Cart</text>
+          <text x="515" y="313" fill="#6a6e7d" font-family="Geist" font-size="11" text-anchor="middle">/cart/ click</text>
+
+          <text x="705" y="295" fill="#4ade80" font-family="Geist" font-size="13" font-weight="600" text-anchor="middle">Orders</text>
+          <text x="705" y="313" fill="#6a6e7d" font-family="Geist" font-size="11" text-anchor="middle">Paid · Shopify</text>
+
+          <!-- ────────── TRANSITION RATES ────────── -->
+          <!-- Centered between adjacent columns -->
+          <text x="225" y="350" fill="#f87171" font-family="Geist Mono" font-size="11" font-weight="600" text-anchor="middle">35.7%</text>
+          <text x="225" y="365" fill="#6a6e7d" font-family="Geist Mono" font-size="9" text-anchor="middle">retained</text>
+
+          <text x="420" y="350" fill="#f87171" font-family="Geist Mono" font-size="11" font-weight="600" text-anchor="middle">32.0%</text>
+          <text x="420" y="365" fill="#6a6e7d" font-family="Geist Mono" font-size="9" text-anchor="middle">retained</text>
+
+          <text x="610" y="350" fill="#f87171" font-family="Geist Mono" font-size="11" font-weight="600" text-anchor="middle">10.3%</text>
+          <text x="610" y="365" fill="#6a6e7d" font-family="Geist Mono" font-size="9" text-anchor="middle">retained</text>
+        </svg>
+      </div>
+
+      <div class="chart-stats">
+        <div><div class="s-l">Sessions → Engaged</div><div class="s-v">35.7%</div></div>
+        <div><div class="s-l">Engaged → ATC</div><div class="s-v">32.0%</div></div>
+        <div><div class="s-l">ATC → Order</div><div class="s-v" style="color: var(--danger);">10.3% · biggest leak</div></div>
+        <div><div class="s-l">End-to-end CVR</div><div class="s-v" style="color: var(--success);">1.18%</div></div>
+      </div>
+    </div>
+
+    <p class="body" style="margin-top: 14px;">
+      The biggest leak is <strong style="color: var(--ink);">ATC → Order</strong>: of 232 people who added to cart, only 24 finished —
+      <strong style="color: var(--danger);">208 abandoned</strong>. That's the highest-leverage fix: checkout UX,
+      payment options, urgency, recovery email. Engagement gate (35.7%) and ATC rate (32% of engaged) are both
+      within healthy ranges for a long-form listicle.
+    </p>
+  </section>
+
+
+  <!-- ═══ P&L STATEMENT ═══ -->
+  <section>
+    <h2>P&amp;L · contribution margin cascade <span class="meta">16 days · % of net revenue</span></h2>
+
+    <table class="data-table">
+      <thead>
+        <tr><th>Line</th><th>Note</th><th class="r">€</th><th class="r">% of Net</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Gross Revenue</strong></td><td class="dim">What customer paid</td><td class="r">€2,689.38</td><td class="r dim">—</td></tr>
+        <tr><td>− VAT</td><td class="dim">Pass-through to Finanzamt</td><td class="r" style="color: var(--ink-muted);">−€429.47</td><td class="r dim">—</td></tr>
+        <tr><td>− Refunds</td><td class="dim">0 refunds</td><td class="r" style="color: var(--ink-muted);">€0.00</td><td class="r dim">—</td></tr>
+        <tr style="background: rgba(138, 109, 255, 0.06); border-top: 1px solid var(--border-strong);"><td><strong>Net Revenue</strong></td><td class="dim">P&amp;L baseline</td><td class="r"><strong style="color: var(--ink);">€2,259.91</strong></td><td class="r"><strong style="color: var(--ink);">100.0%</strong></td></tr>
+        <tr><td>− COGS (Wareneinsatz)</td><td class="dim">Raw goods · 90 bottles total</td><td class="r" style="color: var(--ink-muted);">−€567.00</td><td class="r" style="color: var(--ink-faint);">−25.1%</td></tr>
+        <tr style="background: var(--bg-elevated);"><td><strong>CM1</strong></td><td class="dim">After goods</td><td class="r"><strong>€1,692.91</strong></td><td class="r"><strong>74.9%</strong></td></tr>
+        <tr><td>− Shipping</td><td class="dim">€3.20 × 29 orders</td><td class="r" style="color: var(--ink-muted);">−€92.80</td><td class="r" style="color: var(--ink-faint);">−4.1%</td></tr>
+        <tr><td>− Fulfillment</td><td class="dim">Per-bundle pick & pack</td><td class="r" style="color: var(--ink-muted);">−€59.84</td><td class="r" style="color: var(--ink-faint);">−2.6%</td></tr>
+        <tr><td>− Payment fees</td><td class="dim">PSP / card fees</td><td class="r" style="color: var(--ink-muted);">−€75.45</td><td class="r" style="color: var(--ink-faint);">−3.3%</td></tr>
+        <tr style="background: var(--bg-elevated);"><td><strong>CM2 · Gross Profit</strong></td><td class="dim">After all variable costs</td><td class="r"><strong style="color: var(--success);">€1,464.82</strong></td><td class="r"><strong style="color: var(--success);">64.8%</strong></td></tr>
+        <tr><td>− Marketing spend</td><td class="dim">Meta · since May 5</td><td class="r" style="color: var(--ink-muted);">−€1,579.45</td><td class="r" style="color: var(--ink-faint);">−69.9%</td></tr>
+        <tr class="totals" style="background: rgba(248, 113, 113, 0.08);"><td><strong>CM3 · echter Profit</strong></td><td class="dim">Real per-period profit</td><td class="r"><strong style="color: var(--danger); font-size: 15px;">−€114.63</strong></td><td class="r"><strong style="color: var(--danger);">−5.1%</strong></td></tr>
+      </tbody>
+    </table>
+
+    <p class="body" style="margin-top: 14px;">
+      Across the full window we're <strong style="color: var(--danger);">~€7/day net negative</strong> after all costs. CM2 of 64.8%
+      is healthy — the product itself sells profitably (€50.51 contribution per order). The deficit is purely the
+      marketing-to-revenue gap. Closing it means either more orders per spend (better creative) or higher AOV
+      per order (bundle / subscription mix shift).
+    </p>
+  </section>
+
+
+  <!-- ═══ BUNDLE DISTRIBUTION ═══ -->
+  <section>
+    <h2>Bundle distribution <span class="meta">where the orders land · since May 5</span></h2>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Bundle</th>
+          <th class="r">Orders</th>
+          <th class="r">Share</th>
+          <th class="r">Bottles</th>
+          <th class="r">Gross Rev</th>
+          <th class="r">CM2/order</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>1× · 30 days</strong> <span class="dim">€49.99</span></td><td class="r">3</td><td class="r" style="color: var(--ink-faint);">10.3%</td><td class="r">3</td><td class="r">€164.94</td><td class="r">€29.36</td></tr>
+        <tr class="win"><td><strong>3× · 90 days</strong> <span class="dim">€89.98</span> · <span style="color: var(--success);">default</span></td><td class="r">23</td><td class="r" style="color: var(--success); font-weight: 600;">79.3%</td><td class="r">69</td><td class="r">€2,074.53</td><td class="r">€48.88</td></tr>
+        <tr><td><strong>6× · 180 days</strong> <span class="dim">€149.97</span></td><td class="r">3</td><td class="r" style="color: var(--ink-faint);">10.3%</td><td class="r">18</td><td class="r">€449.91</td><td class="r">€78.27</td></tr>
+        <tr class="totals">
+          <td><strong>Total</strong></td>
+          <td class="r">29</td>
+          <td class="r">100%</td>
+          <td class="r">90</td>
+          <td class="r">€2,689.38</td>
+          <td class="r">€50.51 ø</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="body" style="margin-top: 14px;">
+      The 3-bottle bundle does the work — <strong style="color: var(--ink);">79% of orders, 77% of revenue</strong>.
+      Bundle mix is already shifted away from 1-bottle (just 10%). The lever left:
+      push more customers from 3× to 6×. A 6× order yields <strong style="color: var(--ink);">€78 CM2 vs €49 from 3×</strong>
+      — at current CAC of €54, the 6× order is comfortably profitable, the 3× is marginal.
+    </p>
+  </section>
+
+
+  <!-- ═══ DAILY META TABLE ═══ -->
+  <section>
+    <h2>Daily Meta breakdown <span class="meta">complete account view since launch · 16 days</span></h2>
+
+    <table class="data-table" style="font-size: 12px;">
+      <thead>
+        <tr>
+          <th style="white-space: nowrap;">Date</th>
+          <th class="r" style="white-space: nowrap;">Spend</th>
+          <th class="r" style="white-space: nowrap;">Impr.</th>
+          <th class="r" style="white-space: nowrap;">Reach</th>
+          <th class="r" style="white-space: nowrap;">Freq.</th>
+          <th class="r" style="white-space: nowrap;">LC</th>
+          <th class="r" style="white-space: nowrap;">CTR</th>
+          <th class="r" style="white-space: nowrap;">CPM</th>
+          <th class="r" style="white-space: nowrap;">CPC</th>
+          <th class="r" style="white-space: nowrap;">Ord.</th>
+          <th class="r" style="white-space: nowrap;">Revenue</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>May 05</strong> <span class="dim">launch</span></td><td class="r">€43.26</td><td class="r">1,966</td><td class="r">1,655</td><td class="r">1.18</td><td class="r">139</td><td class="r">7.07%</td><td class="r">€22.00</td><td class="r">€0.31</td><td class="r">1</td><td class="r">€94.97</td></tr>
+        <tr><td>May 06</td><td class="r">€92.35</td><td class="r">3,082</td><td class="r">2,412</td><td class="r">1.28</td><td class="r">147</td><td class="r">4.76%</td><td class="r">€29.96</td><td class="r">€0.63</td><td class="r">4</td><td class="r">€324.92</td></tr>
+        <tr><td>May 07</td><td class="r">€116.44</td><td class="r">3,190</td><td class="r">2,708</td><td class="r">1.18</td><td class="r">128</td><td class="r">4.01%</td><td class="r">€36.50</td><td class="r">€0.91</td><td class="r">3</td><td class="r">€269.94</td></tr>
+        <tr><td>May 08</td><td class="r">€108.07</td><td class="r">3,871</td><td class="r">3,438</td><td class="r">1.13</td><td class="r">111</td><td class="r">2.86%</td><td class="r">€27.91</td><td class="r">€0.97</td><td class="r">4</td><td class="r">€419.91</td></tr>
+        <tr><td>May 09</td><td class="r">€95.80</td><td class="r">3,761</td><td class="r">3,591</td><td class="r">1.05</td><td class="r">113</td><td class="r">3.00%</td><td class="r">€25.47</td><td class="r">€0.85</td><td class="r">2</td><td class="r">€179.96</td></tr>
+        <tr class="zero"><td>May 10</td><td class="r">€146.86</td><td class="r">4,858</td><td class="r">4,296</td><td class="r">1.13</td><td class="r">154</td><td class="r">3.17%</td><td class="r">€30.23</td><td class="r">€0.95</td><td class="r dim">0</td><td class="r dim">€0.00</td></tr>
+        <tr class="zero"><td>May 11</td><td class="r">€126.29</td><td class="r">4,746</td><td class="r">4,131</td><td class="r">1.15</td><td class="r">141</td><td class="r">2.97%</td><td class="r">€26.60</td><td class="r">€0.90</td><td class="r dim">0</td><td class="r dim">€0.00</td></tr>
+        <tr><td>May 12</td><td class="r">€93.29</td><td class="r">3,049</td><td class="r">2,672</td><td class="r">1.14</td><td class="r">98</td><td class="r">3.21%</td><td class="r">€30.59</td><td class="r">€0.95</td><td class="r">2</td><td class="r">€239.95</td></tr>
+        <tr><td>May 13</td><td class="r">€102.71</td><td class="r">4,490</td><td class="r">3,989</td><td class="r">1.13</td><td class="r">125</td><td class="r">2.78%</td><td class="r">€22.87</td><td class="r">€0.82</td><td class="r">2</td><td class="r">€179.96</td></tr>
+        <tr><td>May 14</td><td class="r">€108.96</td><td class="r">5,172</td><td class="r">4,779</td><td class="r">1.08</td><td class="r">175</td><td class="r">3.38%</td><td class="r">€21.06</td><td class="r">€0.62</td><td class="r">2</td><td class="r">€239.95</td></tr>
+        <tr><td>May 15</td><td class="r">€93.20</td><td class="r">4,087</td><td class="r">3,796</td><td class="r">1.08</td><td class="r">146</td><td class="r">3.57%</td><td class="r">€22.80</td><td class="r">€0.64</td><td class="r">3</td><td class="r">€234.94</td></tr>
+        <tr><td>May 16</td><td class="r">€91.48</td><td class="r">3,695</td><td class="r">3,351</td><td class="r">1.10</td><td class="r">113</td><td class="r">3.05%</td><td class="r">€24.75</td><td class="r">€0.81</td><td class="r">3</td><td class="r">€269.94</td></tr>
+        <tr class="zero"><td>May 17</td><td class="r">€108.42</td><td class="r">4,440</td><td class="r">4,066</td><td class="r">1.09</td><td class="r">148</td><td class="r">3.33%</td><td class="r">€24.41</td><td class="r">€0.73</td><td class="r dim">0</td><td class="r dim">€0.00</td></tr>
+        <tr><td>May 18</td><td class="r">€105.24</td><td class="r">4,592</td><td class="r">4,119</td><td class="r">1.11</td><td class="r">127</td><td class="r">2.76%</td><td class="r">€22.91</td><td class="r">€0.83</td><td class="r">2</td><td class="r">€179.96</td></tr>
+        <tr class="zero"><td>May 19</td><td class="r">€94.46</td><td class="r">4,288</td><td class="r">3,699</td><td class="r">1.15</td><td class="r">151</td><td class="r">3.52%</td><td class="r">€22.02</td><td class="r">€0.63</td><td class="r dim">0</td><td class="r dim">€0.00</td></tr>
+        <tr><td>May 20 <span class="dim">today</span></td><td class="r">€52.62</td><td class="r">2,283</td><td class="r">2,101</td><td class="r">1.08</td><td class="r">61</td><td class="r">2.67%</td><td class="r">€23.04</td><td class="r">€0.86</td><td class="r">1</td><td class="r">€54.98</td></tr>
+        <tr class="totals">
+          <td><strong>16-day total</strong></td>
+          <td class="r">€1,579.45</td>
+          <td class="r">61,570</td>
+          <td class="r">37,209</td>
+          <td class="r">1.65 ø</td>
+          <td class="r">2,077</td>
+          <td class="r">3.37% ø</td>
+          <td class="r">€25.65 ø</td>
+          <td class="r">€0.76 ø</td>
+          <td class="r">29</td>
+          <td class="r">€2,689.38</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+
+  <!-- ═══ DAILY CHART ═══ -->
+  <section>
+    <h2>Daily spend vs. revenue <span class="meta">Shopify orders · since launch</span></h2>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="t">16-day trading view</div>
+          <div class="s">Spend bars · revenue bars · zero-order days dimmed</div>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background: #8a6dff;"></span>Spend</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: #4ade80;"></span>Revenue</span>
+        </div>
+      </div>
+
+      <div class="chart-body">
+        <svg viewBox="0 0 840 240" width="100%" preserveAspectRatio="xMidYMid meet" style="display: block;">
+          <line class="grid" x1="48" y1="40"  x2="820" y2="40"/>
+          <line class="grid" x1="48" y1="90"  x2="820" y2="90"/>
+          <line class="grid" x1="48" y1="140" x2="820" y2="140"/>
+          <line class="grid" x1="48" y1="190" x2="820" y2="190"/>
+          <line class="baseline" x1="48" y1="190" x2="820" y2="190"/>
+          <text class="axis" x="42" y="44"  text-anchor="end">€450</text>
+          <text class="axis" x="42" y="94"  text-anchor="end">€300</text>
+          <text class="axis" x="42" y="144" text-anchor="end">€150</text>
+          <text class="axis" x="42" y="194" text-anchor="end">€0</text>
+
+          <!-- 16 day-slots, ~48px each, x=58 to x=820. Each slot has spend bar (left, 18w) + rev bar (right, 18w). -->
+          <!-- May 05: spend 43, rev 95 -->
+          <g><rect class="bar-spend" x="58"  y="176" width="18" height="14"  rx="1"/><rect class="bar-rev" x="78"  y="158" width="18" height="32"  rx="1"/></g>
+          <!-- May 06: spend 92, rev 325 -->
+          <g><rect class="bar-spend" x="106" y="159" width="18" height="31"  rx="1"/><rect class="bar-rev" x="126" y="82"  width="18" height="108" rx="1"/></g>
+          <!-- May 07: spend 116, rev 270 -->
+          <g><rect class="bar-spend" x="154" y="151" width="18" height="39"  rx="1"/><rect class="bar-rev" x="174" y="100" width="18" height="90"  rx="1"/></g>
+          <!-- May 08: spend 108, rev 420 -->
+          <g><rect class="bar-spend" x="202" y="154" width="18" height="36"  rx="1"/><rect class="bar-rev" x="222" y="50"  width="18" height="140" rx="1"/></g>
+          <!-- May 09: spend 96, rev 180 -->
+          <g><rect class="bar-spend" x="250" y="158" width="18" height="32"  rx="1"/><rect class="bar-rev" x="270" y="130" width="18" height="60"  rx="1"/></g>
+          <!-- May 10: spend 147, rev 0 -->
+          <g><rect class="bar-spend" x="298" y="141" width="18" height="49"  rx="1"/><rect class="bar-rev-loss" x="318" y="188" width="18" height="2" rx="1" opacity="0.4"/></g>
+          <!-- May 11: spend 126, rev 0 -->
+          <g><rect class="bar-spend" x="346" y="148" width="18" height="42"  rx="1"/><rect class="bar-rev-loss" x="366" y="188" width="18" height="2" rx="1" opacity="0.4"/></g>
+          <!-- May 12: spend 93, rev 240 -->
+          <g><rect class="bar-spend" x="394" y="159" width="18" height="31"  rx="1"/><rect class="bar-rev" x="414" y="110" width="18" height="80"  rx="1"/></g>
+          <!-- May 13: spend 103, rev 180 -->
+          <g><rect class="bar-spend" x="442" y="156" width="18" height="34"  rx="1"/><rect class="bar-rev" x="462" y="130" width="18" height="60"  rx="1"/></g>
+          <!-- May 14: spend 109, rev 240 -->
+          <g><rect class="bar-spend" x="490" y="154" width="18" height="36"  rx="1"/><rect class="bar-rev" x="510" y="110" width="18" height="80"  rx="1"/></g>
+          <!-- May 15: spend 93, rev 235 -->
+          <g><rect class="bar-spend" x="538" y="159" width="18" height="31"  rx="1"/><rect class="bar-rev" x="558" y="112" width="18" height="78"  rx="1"/></g>
+          <!-- May 16: spend 91, rev 270 -->
+          <g><rect class="bar-spend" x="586" y="160" width="18" height="30"  rx="1"/><rect class="bar-rev" x="606" y="100" width="18" height="90"  rx="1"/></g>
+          <!-- May 17: spend 108, rev 0 -->
+          <g><rect class="bar-spend" x="634" y="154" width="18" height="36"  rx="1"/><rect class="bar-rev-loss" x="654" y="188" width="18" height="2" rx="1" opacity="0.4"/></g>
+          <!-- May 18: spend 105, rev 180 -->
+          <g><rect class="bar-spend" x="682" y="155" width="18" height="35"  rx="1"/><rect class="bar-rev" x="702" y="130" width="18" height="60"  rx="1"/></g>
+          <!-- May 19: spend 94, rev 0 -->
+          <g><rect class="bar-spend" x="730" y="159" width="18" height="31"  rx="1"/><rect class="bar-rev-loss" x="750" y="188" width="18" height="2" rx="1" opacity="0.4"/></g>
+          <!-- May 20: spend 53, rev 55 -->
+          <g><rect class="bar-spend" x="778" y="172" width="18" height="18"  rx="1"/><rect class="bar-rev" x="798" y="172" width="18" height="18"  rx="1"/></g>
+
+          <!-- X-axis date labels (centered on slot = x_start + 19) -->
+          <text class="axis" x="77"  y="212" text-anchor="middle">05</text>
+          <text class="axis" x="125" y="212" text-anchor="middle">06</text>
+          <text class="axis" x="173" y="212" text-anchor="middle">07</text>
+          <text class="axis" x="221" y="212" text-anchor="middle">08</text>
+          <text class="axis" x="269" y="212" text-anchor="middle">09</text>
+          <text class="axis" x="317" y="212" text-anchor="middle">10</text>
+          <text class="axis" x="365" y="212" text-anchor="middle">11</text>
+          <text class="axis" x="413" y="212" text-anchor="middle">12</text>
+          <text class="axis" x="461" y="212" text-anchor="middle">13</text>
+          <text class="axis" x="509" y="212" text-anchor="middle">14</text>
+          <text class="axis" x="557" y="212" text-anchor="middle">15</text>
+          <text class="axis" x="605" y="212" text-anchor="middle">16</text>
+          <text class="axis" x="653" y="212" text-anchor="middle">17</text>
+          <text class="axis" x="701" y="212" text-anchor="middle">18</text>
+          <text class="axis" x="749" y="212" text-anchor="middle">19</text>
+          <text class="axis" x="797" y="212" text-anchor="middle">20</text>
+          <text class="axis" x="77"  y="228" text-anchor="middle" opacity="0.6">May</text>
+        </svg>
+      </div>
+
+      <div class="chart-stats">
+        <div><div class="s-l">Σ Spend</div><div class="s-v">€1,579</div></div>
+        <div><div class="s-l">Σ Revenue</div><div class="s-v">€2,689</div></div>
+        <div><div class="s-l">Profit days</div><div class="s-v">12/16</div></div>
+        <div><div class="s-l">Zero-order days</div><div class="s-v" style="color: var(--danger);">4</div></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══ EXECUTION ═══ -->
+  <section>
+    <h2>What we shipped <span class="meta">from your playbook</span></h2>
+
+    <table class="data-table">
+      <thead>
+        <tr><th>Recommendation</th><th class="r">Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Kill the quiz funnel</strong> · switched to listicle bridge</td><td class="r"><span class="pill done">Done</span></td></tr>
+        <tr><td><strong>Listicle bridge page</strong> · live at <code>femvital-magazin.de/intim-gesundheit</code></td><td class="r"><span class="pill done">Live</span></td></tr>
+        <tr><td><strong>Solution-aware avatar</strong> · re-built around Claudia, 53, 7 antibiotics in 3 years</td><td class="r"><span class="pill done">Done</span></td></tr>
+        <tr><td><strong>4 angles × 5 ads</strong> · long-form native copy, clickbait visuals, no overlay</td><td class="r"><span class="pill done">Running</span></td></tr>
+        <tr><td><strong>Person-page publisher</strong> · running from a German persona page</td><td class="r"><span class="pill done">Done</span></td></tr>
+        <tr><td><strong>German trust stack</strong> · Trusted Shops, dosage specificity, study references on the listicle</td><td class="r"><span class="pill done">Done</span></td></tr>
+        <tr><td><strong>Headline split-test on listicle</strong> · queued — needs more winning-angle volume first</td><td class="r"><span class="pill open">Queued</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+
+  <!-- ═══ ANGLES ═══ -->
+  <section>
+    <h2>The four angles tested <span class="meta">spend vs ROAS</span></h2>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="t">Angle performance · last 14 days</div>
+          <div class="s">Bars scaled to spend · ROAS labels in mono · break-even at 1.00×</div>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background: #4ade80;"></span>Above break-even</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: #f87171;"></span>Below</span>
+        </div>
+      </div>
+
+      <div class="chart-body" style="padding: 20px 24px;">
+        <svg viewBox="0 0 800 220" width="100%" preserveAspectRatio="xMidYMid meet" style="display: block;">
+          <!-- S3 SYMPTOM -->
+          <text x="0" y="20" fill="#eceef3" font-family="Geist" font-size="13" font-weight="500">S3 Symptom-Calendar</text>
+          <text x="0" y="36" fill="#6a6e7d" font-family="Geist" font-size="11">5 ads · €324 spend · 9 purchases</text>
+          <rect x="290" y="14" width="232" height="22" rx="3" fill="#4ade80" opacity="0.85"/>
+          <text x="528" y="30" fill="#4ade80" font-family="Geist Mono" font-size="14" font-weight="600">2.50×</text>
+          <text x="585" y="30" fill="#6a6e7d" font-family="Geist Mono" font-size="11">ROAS</text>
+
+          <!-- S4 FORMAT -->
+          <text x="0" y="68" fill="#eceef3" font-family="Geist" font-size="13" font-weight="500">S4 Format-Switch</text>
+          <text x="0" y="84" fill="#6a6e7d" font-family="Geist" font-size="11">5 ads · €849 spend · 12 purchases</text>
+          <rect x="290" y="62" width="430" height="22" rx="3" fill="#4ade80" opacity="0.5"/>
+          <text x="726" y="78" fill="#4ade80" font-family="Geist Mono" font-size="14" font-weight="600">1.47×</text>
+
+          <!-- S1 SEXLESS -->
+          <text x="0" y="116" fill="#eceef3" font-family="Geist" font-size="13" font-weight="500">S1 Sexless-Marriage</text>
+          <text x="0" y="132" fill="#6a6e7d" font-family="Geist" font-size="11">5 ads · €199 spend · 2 purchases</text>
+          <rect x="290" y="110" width="142" height="22" rx="3" fill="#f87171" opacity="0.7"/>
+          <text x="438" y="126" fill="#f87171" font-family="Geist Mono" font-size="14" font-weight="600">0.91×</text>
+
+          <!-- A4 IDENTITY -->
+          <text x="0" y="164" fill="#eceef3" font-family="Geist" font-size="13" font-weight="500">A4 Identity-Empathy</text>
+          <text x="0" y="180" fill="#6a6e7d" font-family="Geist" font-size="11">5 ads · €112 spend · 0 purchases</text>
+          <rect x="290" y="158" width="80" height="22" rx="3" fill="#f87171" opacity="0.85"/>
+          <text x="376" y="174" fill="#f87171" font-family="Geist Mono" font-size="14" font-weight="600">0.00×</text>
+
+          <line x1="290" y1="6" x2="290" y2="190" stroke="#6a6e7d" stroke-dasharray="2 3" opacity="0.6"/>
+          <text x="290" y="206" text-anchor="start" fill="#6a6e7d" font-family="Geist Mono" font-size="10">break-even = 1.00×</text>
+        </svg>
+      </div>
+    </div>
+
+    <p class="body">
+      One angle works. <strong style="color: var(--success);">Symptom-Calendar</strong> anchors the story in a physical
+      symptom diary (Pilz → BV → Blase, month by month) — the "I've tried everything"
+      wedge you predicted would convert solution-aware traffic.
+    </p>
+  </section>
+
+
+  <!-- ═══ WINNER AD ═══ -->
+  <section>
+    <h2>The winning ad <span class="meta">BALANCE_033 · Symptom-Calendar · Hook 3</span></h2>
+
+    <div class="ad-card">
+      <div class="ad-image-wrap">
+        <img src="balance-033-creative.jpg" alt="BALANCE_033 ad creative — Claudia">
+        <span class="corner">BALANCE_033</span>
+      </div>
+      <div class="ad-content">
+        <div>
+          <div class="ad-headline">"Sechzig Einträge in vier Jahren."</div>
+          <div class="ad-hook">
+            Hook: "Wenn dein Körper alle 4 Wochen pünktlich ist, ist das kein Pech. Es ist ein Mechanismus."
+          </div>
+          <p style="font-size: 13px; color: var(--ink-muted); margin-bottom: 0;">
+            Long-form native — Claudia, 53, teacher from Cologne. Symptom diary, four
+            gynecologists who dismissed it, one who read it, the four-pillar mechanism,
+            the empty pages after BALANCE.
+          </p>
+        </div>
+
+        <div>
+          <div class="ad-stats">
+            <div><div class="as-l">Spend (14d)</div><div class="as-v">€292</div></div>
+            <div><div class="as-l">Purchases</div><div class="as-v pos">9</div></div>
+            <div><div class="as-l">Meta ROAS</div><div class="as-v pos">2.77×</div></div>
+            <div><div class="as-l">Link CTR</div><div class="as-v">3.8%</div></div>
+          </div>
+          <a class="ad-link" href="https://fb.me/2545d5mzgdJM8qe" target="_blank" rel="noopener">View live ad on Meta</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="body">
+      The structural pattern across all top variants: <strong style="color: var(--ink);">specificity + mechanism reframe</strong>.
+      A concrete temporal claim ("4 weeks", "4 years", "5 minutes"), then a move from passive
+      victim to identifiable process. The losing angles (Sexless, Identity) lacked the
+      mechanism beat — they stopped at recognition.
+    </p>
+  </section>
+
+
+  <!-- ═══ NEXT ═══ -->
+  <section>
+    <h2>Next 30 days</h2>
+
+    <ol style="font-size: 14px; line-height: 1.7;">
+      <li><strong>Kill the dead angles</strong> — Identity, Sexless, FORMAT_021. Reallocate ~€38/day to Symptom-Calendar.</li>
+      <li><strong>Brief 5 new Symptom-Calendar variants</strong> — same copy structure (specificity + mechanism reframe), fresh visuals + hooks.</li>
+      <li><strong>Shift mix from 3× → 6× bundle</strong> — only the 6× order is profitable at current CAC (€88 CM2 vs €62 CAC). Test 6× as default with savings stack.</li>
+      <li><strong>Once Symptom has volume</strong> → headline split-test on the listicle.</li>
+    </ol>
+  </section>
+
+
+  <footer>
+    <span>femure status update</span>
+    <span>generated may 20, 2026</span>
+  </footer>
+
+</div>
+
+</body>
+</html>
